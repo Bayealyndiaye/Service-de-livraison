@@ -1,0 +1,37 @@
+<!-- src/app/app.component.html -->
+
+<div class="app-container">
+  <!-- En-tête -->
+  <header class="header">
+    <div class="header-content">
+      <h1>🚚 {{ title }}</h1>
+      <p>Gestion complète de vos commandes et livraisons</p>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="main-content">
+    <div class="container">
+      <!-- Formulaire de nouvelle commande -->
+      <section class="section">
+        <app-formulaire></app-formulaire>
+      </section>
+
+      <!-- Statistiques -->
+      <section class="section">
+        <app-statistiques></app-statistiques>
+      </section>
+
+      <!-- Liste des commandes -->
+      <section class="section">
+        <app-liste-commandes></app-liste-commandes>
+      </section>
+    </div>
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="footer">
+    <p>&copy; 2024 Service de Livraison Express - Tous droits réservés</p>
+    <p>Développé avec ❤️ et Angular</p>
+  </footer>
+</div>

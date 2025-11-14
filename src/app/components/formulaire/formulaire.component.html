@@ -1,0 +1,82 @@
+<!-- src/app/components/formulaire/formulaire.component.html -->
+
+<div class="formulaire-container">
+  <h2>📦 Nouvelle Commande</h2>
+  
+  <form (ngSubmit)="onSubmit()" #commandeForm="ngForm">
+    <div class="form-group">
+      <label for="clientNom">Nom du client *</label>
+      <input 
+        type="text" 
+        id="clientNom"
+        name="clientNom"
+        [(ngModel)]="formulaire.clientNom" 
+        required
+        placeholder="Ex: Jean Dupont">
+    </div>
+
+    <div class="form-group">
+      <label for="clientTelephone">Téléphone *</label>
+      <input 
+        type="tel" 
+        id="clientTelephone"
+        name="clientTelephone"
+        [(ngModel)]="formulaire.clientTelephone" 
+        required
+        placeholder="Ex: +221 77 123 45 67">
+    </div>
+
+    <div class="form-group">
+      <label for="adresseDepart">Adresse de départ *</label>
+      <input 
+        type="text" 
+        id="adresseDepart"
+        name="adresseDepart"
+        [(ngModel)]="formulaire.adresseDepart" 
+        required
+        placeholder="Ex: Plateau, Dakar">
+    </div>
+
+    <div class="form-group">
+      <label for="adresseArrivee">Adresse d'arrivée *</label>
+      <input 
+        type="text" 
+        id="adresseArrivee"
+        name="adresseArrivee"
+        [(ngModel)]="formulaire.adresseArrivee" 
+        required
+        placeholder="Ex: Almadies, Dakar">
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description du colis *</label>
+      <textarea 
+        id="description"
+        name="description"
+        [(ngModel)]="formulaire.description" 
+        rows="3" 
+        required
+        placeholder="Ex: Colis fragile, 2kg, documents importants"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="prix">Prix (FCFA) *</label>
+      <input 
+        type="number" 
+        id="prix"
+        name="prix"
+        [(ngModel)]="formulaire.prix" 
+        required 
+        min="0"
+        placeholder="Ex: 5000">
+    </div>
+
+    <button 
+      type="submit" 
+      class="btn btn-primary" 
+      [disabled]="!commandeForm.form.valid">
+      <span *ngIf="commandeForm.form.valid">✓</span>
+      Créer la commande
+    </button>
+  </form>
+</div>
