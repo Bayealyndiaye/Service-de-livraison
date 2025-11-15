@@ -1,0 +1,111 @@
+<!-- src/app/components/liste-commandes/liste-commandes.component.html -->
+
+<div class="liste-container">
+  <!-- Filtres -->
+  <div class="filtres">
+    <button 
+      *ngFor="let filtre of filtres"
+      (click)="changerFiltre(filtre.valeur)"
+      [class.active]="filtreActif === filtre.valeur"
+      class="filtre-btn">
+      {{ filtre.label }}
+    </button>
+  </div>
+
+  <!-- Titre et compteur -->
+  <div class="liste-header">
+    <h2>📋 Liste des Commandes</h2>
+    <span class="compteur">{{ commandesFiltrees.length }} commande(s)</span>
+  </div>
+
+  <!-- État vide -->
+  <div *ngIf="commandesFiltrees.length === 0" class="empty-state">
+    <div class="empty-icon">📦</div>
+    <h3>Aucune commande</h3>
+    <p *ngIf="filtreActif === 'toutes'">Créez votre première commande pour commencer</p>
+    <p *ngIf="filtreActif !== 'toutes'">Aucune commande avec ce statut</p>
+  </div>
+
+  <!-- Liste des commandes -->
+  <div class="commandes-grid">
+    <div *ngFor="let commande of commandesFiltrees" class="commande-card">
+      <!-- En-tête -->
+      <div class="commande-header">
+        <div class="header-left">
+          <span class="commande-icon">{{ getStatutIcon(commande.statut) }}</span>
+          <div>
+            <h3>Commande #{{ commande.id }}</h3>
+            <span [class]="'badge badge-' + commande.statut">
+              {{ getStatutLabel(commande.statut) }}
+            </span>
+          </div>
+        </div>
+        <div class="commande-prix">{{ commande.prix }} FCFA</div>
+      </div>
+
+      <!-- Corps -->
+      <div class="commande-body">
+        <div class="info-section">
+          <div class="info-label">👤 Client</div>
+          <div class="info-value">{{ commande.clientNom }}</div>
+          <div class="info-sub">{{ commande.clientTelephone }}</div>
+        </div>
+
+        <div class="info-section">
+          <div class="info-label">📍 Trajet</div>
+          <div class="info-value">
+            <strong>De:</strong> {{ commande.adresseDepart }}
+          </div>
+          <div class="info-value">
+            <strong>À:</strong> {{ commande.adresseArrivee }}
+          </div>
+        </div>
+
+        <div class="info-section">
+          <div class="info-label">📦 Description</div>
+          <div class="info-value">{{ commande.description }}</div>
+        </div>
+
+        <div class="info-section" *ngIf="commande.livreur">
+          <div class="info-label">🚚 Livreur</div>
+          <div class="info-value">{{ commande.livreur }}</div>
+        </div>
+
+        <div class="info-section">
+          <div class="info-label">📅 Date</div>
+          <div class="info-value">{{ commande.dateCreation | date:'dd/MM/yyyy à HH:mm' }}</div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="commande-actions">
+        <button 
+          *ngIf="commande.statut === 'en_attente'"
+          (click)="demarrerLivraison(commande.id)"
+          class="btn btn-info">
+          🚀 Démarrer
+        </button>
+
+        <button 
+          *ngIf="commande.statut === 'en_cours'"
+          (click)="marquerLivree(commande.id)"
+          class="btn btn-success">
+          ✓ Livrée
+        </button>
+
+        <button 
+          *ngIf="commande.statut !== 'livree' && commande.statut !== 'annulee'"
+          (click)="annulerCommande(commande.id)"
+          class="btn btn-warning">
+          ✕ Annuler
+        </button>
+
+        <button 
+          (click)="supprimerCommande(commande.id)"
+          class="btn btn-danger">
+          🗑️ Supprimer
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

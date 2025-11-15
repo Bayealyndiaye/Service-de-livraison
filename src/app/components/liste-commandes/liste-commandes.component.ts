@@ -28,10 +28,15 @@ export class ListeCommandesComponent implements OnInit, OnDestroy {
 
   private subscription?: Subscription;
 
-  constructor(private commandeService: CommandeService) {}
+  constructor(private commandeService: CommandeService) {
+    console.log('🔍 ListeCommandesComponent - Constructor appelé');
+  }
 
   ngOnInit(): void {
+    console.log('🔍 ListeCommandesComponent - ngOnInit appelé');
+    
     this.subscription = this.commandeService.commandes$.subscribe(commandes => {
+      console.log('📋 Commandes reçues:', commandes);
       this.commandes = commandes;
       this.appliquerFiltre();
     });
@@ -42,6 +47,7 @@ export class ListeCommandesComponent implements OnInit, OnDestroy {
   }
 
   changerFiltre(filtre: string): void {
+    console.log('🔍 Changement de filtre:', filtre);
     this.filtreActif = filtre;
     this.appliquerFiltre();
   }
@@ -54,26 +60,31 @@ export class ListeCommandesComponent implements OnInit, OnDestroy {
         c => c.statut === this.filtreActif
       );
     }
+    console.log('📊 Commandes filtrées:', this.commandesFiltrees);
   }
 
   demarrerLivraison(id: number): void {
+    console.log('🚀 Démarrage livraison:', id);
     this.commandeService.changerStatut(id, 'en_cours');
   }
 
   marquerLivree(id: number): void {
     if (confirm('Confirmer que cette commande a été livrée ?')) {
+      console.log('✅ Marquée livrée:', id);
       this.commandeService.changerStatut(id, 'livree');
     }
   }
 
   annulerCommande(id: number): void {
     if (confirm('Êtes-vous sûr de vouloir annuler cette commande ?')) {
+      console.log('❌ Commande annulée:', id);
       this.commandeService.changerStatut(id, 'annulee');
     }
   }
 
   supprimerCommande(id: number): void {
     if (confirm('⚠️ Supprimer définitivement cette commande ? Cette action est irréversible.')) {
+      console.log('🗑️ Commande supprimée:', id);
       this.commandeService.supprimerCommande(id);
     }
   }
