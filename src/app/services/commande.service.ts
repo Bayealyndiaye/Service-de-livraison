@@ -1,6 +1,7 @@
 // src/app/services/commande.service.ts
 
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { Commande, Statistiques } from '../models/commande.model';
 
@@ -8,145 +9,84 @@ import { Commande, Statistiques } from '../models/commande.model';
   providedIn: 'root'
 })
 export class CommandeService {
-  private readonly STORAGE_KEY = 'commandes_livraison';
+  private readonly API_URL = 'http://localhost:8000/api';
   private commandesSubject = new BehaviorSubject<Commande[]>([]);
   public commandes$: Observable<Commande[]> = this.commandesSubject.asObservable();
 
-  constructor() {
+  constructor(private http: HttpClient) {
     this.chargerCommandes();
   }
 
-  /**
-   * Récupère toutes les commandes
-   */
+  chargerCommandes(): void {
+    this.http.get<{ success: boolean; data: any[] }>(`${this.API_URL}/commandes`)
+      .subscribe({
+        next: (response) => {
+          const commandes = response.data.map((c: any) => ({
+            ...c,
+            dateCreation: new Date(c.created_at)
+          }));
+          console.log('📦 Commandes chargées depuis API:', commandes);
+          this.commandesSubject.next(commandes);
+        },
+        error: (error) => {
+          console.error('❌ Erreur chargement:', error);
+        }
+      });
+  }
+
   getCommandes(): Commande[] {
     return this.commandesSubject.value;
   }
 
-  /**
-   * Récupère une commande par son ID
-   */
-  getCommandeById(id: number): Commande | undefined {
-    return this.commandesSubject.value.find(c => c.id === id);
-  }
-
-  /**
-   * Ajoute une nouvelle commande
-   */
-  ajouterCommande(commande: Omit<Commande, 'id' | 'dateCreation' | 'statut'>): void {
-    const nouvelleCommande: Commande = {
-      ...commande,
-      id: Date.now(),
-      statut: 'en_attente',
-      dateCreation: new Date()
-    };
-
-    const commandes = [nouvelleCommande, ...this.commandesSubject.value];
-    this.updateCommandes(commandes);
-  }
-
-  /**
-   * Met à jour le statut d'une commande
-   */
-  changerStatut(id: number, nouveauStatut: Commande['statut']): void {
-    const commandes = this.commandesSubject.value.map(commande => {
-      if (commande.id === id) {
-        const commandeModifiee = { ...commande, statut: nouveauStatut };
-        
-        // Assigner automatiquement un livreur quand on démarre la livraison
-        if (nouveauStatut === 'en_cours' && !commandeModifiee.livreur) {
-          commandeModifiee.livreur = 'Livreur assigné automatiquement';
+  ajouterCommande(commande: any): void {
+    this.http.post<{ success: boolean; data: any }>(`${this.API_URL}/commandes`, commande)
+      .subscribe({
+        next: (response) => {
+          console.log('✅ Commande créée:', response.data);
+          this.chargerCommandes();
+        },
+        error: (error) => {
+          console.error('❌ Erreur création:', error);
+          alert('Erreur lors de la création de la commande');
         }
-        
-        return commandeModifiee;
-      }
-      return commande;
-    });
-
-    this.updateCommandes(commandes);
+      });
   }
 
-  /**
-   * Assigne un livreur à une commande
-   */
-  assignerLivreur(id: number, nomLivreur: string): void {
-    const commandes = this.commandesSubject.value.map(commande => 
-      commande.id === id ? { ...commande, livreur: nomLivreur } : commande
-    );
-
-    this.updateCommandes(commandes);
+  changerStatut(id: number, nouveauStatut: string): void {
+    this.http.patch(`${this.API_URL}/commandes/${id}/statut`, { statut: nouveauStatut })
+      .subscribe({
+        next: () => {
+          console.log('✅ Statut changé');
+          this.chargerCommandes();
+        },
+        error: (error) => console.error('❌ Erreur statut:', error)
+      });
   }
 
-  /**
-   * Supprime une commande
-   */
   supprimerCommande(id: number): void {
-    const commandes = this.commandesSubject.value.filter(c => c.id !== id);
-    this.updateCommandes(commandes);
+    this.http.delete(`${this.API_URL}/commandes/${id}`)
+      .subscribe({
+        next: () => {
+          console.log('✅ Commande supprimée');
+          this.chargerCommandes();
+        },
+        error: (error) => console.error('❌ Erreur suppression:', error)
+      });
   }
 
-  /**
-   * Filtre les commandes par statut
-   */
-  getCommandesParStatut(statut: Commande['statut']): Commande[] {
-    return this.commandesSubject.value.filter(c => c.statut === statut);
+  getCommandesParStatut(statut: string): Commande[] {
+    return this.commandesSubject.value.filter((c: any) => c.statut === statut);
   }
 
-  /**
-   * Calcule les statistiques
-   */
   getStatistiques(): Statistiques {
     const commandes = this.commandesSubject.value;
-    
     return {
-      enAttente: commandes.filter(c => c.statut === 'en_attente').length,
-      enCours: commandes.filter(c => c.statut === 'en_cours').length,
-      livrees: commandes.filter(c => c.statut === 'livree').length,
+      enAttente: commandes.filter((c: any) => c.statut === 'en_attente').length,
+      enCours: commandes.filter((c: any) => c.statut === 'en_cours').length,
+      livrees: commandes.filter((c: any) => c.statut === 'livree').length,
       revenuTotal: commandes
-        .filter(c => c.statut === 'livree')
-        .reduce((total, c) => total + c.prix, 0)
+        .filter((c: any) => c.statut === 'livree')
+        .reduce((total: number, c: any) => total + Number(c.prix), 0)
     };
-  }
-
-  /**
-   * Met à jour les commandes et sauvegarde
-   */
-  private updateCommandes(commandes: Commande[]): void {
-    this.commandesSubject.next(commandes);
-    this.sauvegarderCommandes(commandes);
-  }
-
-  /**
-   * Sauvegarde les commandes dans localStorage
-   */
-  private sauvegarderCommandes(commandes: Commande[]): void {
-    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(commandes));
-  }
-
-  /**
-   * Charge les commandes depuis localStorage
-   */
-  private chargerCommandes(): void {
-    const data = localStorage.getItem(this.STORAGE_KEY);
-    
-    if (data) {
-      try {
-        const commandes = JSON.parse(data).map((c: any) => ({
-          ...c,
-          dateCreation: new Date(c.dateCreation)
-        }));
-        this.commandesSubject.next(commandes);
-      } catch (error) {
-        console.error('Erreur lors du chargement des commandes:', error);
-        this.commandesSubject.next([]);
-      }
-    }
-  }
-
-  /**
-   * Réinitialise toutes les commandes
-   */
-  reinitialiser(): void {
-    this.updateCommandes([]);
   }
 }

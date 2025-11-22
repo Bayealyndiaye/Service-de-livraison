@@ -1,5 +1,3 @@
-// src/app/components/formulaire/formulaire.component.ts
-
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -26,9 +24,17 @@ export class FormulaireComponent {
 
   onSubmit(): void {
     if (this.isFormulaireValide()) {
-      this.commandeService.ajouterCommande(this.formulaire);
+      const commandePourAPI = {
+        client_nom: this.formulaire.clientNom,
+        client_telephone: this.formulaire.clientTelephone,
+        adresse_depart: this.formulaire.adresseDepart,
+        adresse_arrivee: this.formulaire.adresseArrivee,
+        description: this.formulaire.description,
+        prix: this.formulaire.prix
+      };
+      
+      this.commandeService.ajouterCommande(commandePourAPI);
       this.resetFormulaire();
-      alert('✅ Commande créée avec succès !');
     }
   }
 
